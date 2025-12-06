@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent 1 - Emotional Network</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: #1a1f3a;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        .card h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px;
+            background: #0a0e27;
+            border-radius: 5px;
+        }
+        .metric-label {
+            color: #8b92b0;
+        }
+        .metric-value {
+            font-weight: bold;
+            color: #fff;
+        }
+        .risk-HIGH {
+            color: #ff4444;
+        }
+        .risk-CRITICAL {
+            color: #ff0000;
+        }
+        .risk-MEDIUM {
+            color: #ffaa00;
+        }
+        .risk-LOW {
+            color: #00ff88;
+        }
+        .emotion-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            background: #ff4444;
+            color: white;
+        }
+        .alert-box {
+            background: #2a1f1f;
+            border-left: 4px solid #ff4444;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #0a0e27;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444, #ff8844);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Agent 1: Emotional Network Analysis</h1>
+
+        <!-- Metrics Grid -->
+        <div class="grid">
+            <!-- Current Status Card -->
+            <div class="card">
+                <h3>📊 Current Network Status</h3>
+                <div class="metric">
+                    <span class="metric-label">Dominant Emotion</span>
+                    <span class="emotion-badge" id="emotion">STRESS</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Emotion Score</span>
+                    <span class="metric-value" id="emotion-score">68/100</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="emotion-bar" style="width: 68%">68%</div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Risk Level</span>
+                    <span class="metric-value risk-HIGH" id="risk">HIGH</span>
+                </div>
+            </div>
+
+            <!-- Network Metrics Card -->
+            <div class="card">
+                <h3>🌊 Network Metrics</h3>
+                <div class="metric">
+                    <span class="metric-label">Network Pressure</span>
+                    <span class="metric-value" id="pressure">-8.5</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Volatility Index</span>
+                    <span class="metric-value" id="volatility">72.3%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Wallets Analyzed</span>
+                    <span class="metric-value" id="wallets-total">50</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Wallets in Stress</span>
+                    <span class="metric-value risk-HIGH" id="wallets-stress">28 (56%)</span>
+                </div>
+            </div>
+
+            <!-- Activity Metrics Card -->
+            <div class="card">
+                <h3>📈 Activity Indicators</h3>
+                <div class="metric">
+                    <span class="metric-label">Avg Balance Delta</span>
+                    <span class="metric-value risk-HIGH" id="balance-delta">-7.2%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Volume Moved</span>
+                    <span class="metric-value" id="volume">125M QUBIC</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Transaction Velocity</span>
+                    <span class="metric-value" id="velocity">3.4/hour</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Anomaly Score</span>
+                    <span class="metric-value risk-MEDIUM" id="anomaly">62/100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="card">
+            <h3>🚨 Active Alerts</h3>
+            <div id="alerts">
+                <div class="alert-box">⚠️ High selling pressure: 28/50 wallets reducing positions</div>
+                <div class="alert-box">⚠️ Anomaly detected: Whale wallet reduced 18% in last hour</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid" style="margin-top: 30px;">
+            <!-- Emotion Breakdown Pie Chart -->
+            <div class="card">
+                <h3>🎯 Emotion Breakdown</h3>
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Emotion Score Chart -->
+            <div class="card" style="grid-column: span 2;">
+                <h3>📉 Emotion Score (24h)</h3>
+                <div class="chart-container">
+                    <canvas id="emotionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Pressure Chart -->
+        <div class="card full-width" style="margin-top: 20px;">
+            <h3>🌊 Network Pressure (24h)</h3>
+            <div class="chart-container">
+                <canvas id="pressureChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Interpretation -->
+        <div class="card" style="margin-top: 20px;">
+            <h3>💡 Interpretation</h3>
+            <p id="interpretation" style="line-height: 1.8; color: #ddd;">
+                Moderate selling pressure detected. 56% of major wallets reducing positions by 5-10%.
+                Possible dump signal if trend continues.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Mock data from API
+        const agentData = {
+            dominant_emotion: "stress",
+            emotion_score: 68,
+            emotion_breakdown: {
+                panic: 45,
+                euphoria: 12,
+                stress: 68,
+                accumulation: 25,
+                neutral: 30
+            },
+            network_pressure: -8.5,
+            volatility_index: 72.3,
+            wallets_analyzed: 50,
+            wallets_in_stress: 28,
+            avg_balance_delta_pct: -7.2,
+            total_volume_moved: 125000000,
+            transaction_velocity: 3.4,
+            anomaly_score: 62,
+            risk_level: "HIGH",
+            history_24h: [
+                {hour: 0, emotion_score: 55, network_pressure: 2.1},
+                {hour: 1, emotion_score: 58, network_pressure: 3.2},
+                {hour: 2, emotion_score: 52, network_pressure: 1.8},
+                {hour: 3, emotion_score: 48, network_pressure: -0.5},
+                {hour: 4, emotion_score: 45, network_pressure: -1.2},
+                {hour: 5, emotion_score: 50, network_pressure: 0.3},
+                {hour: 6, emotion_score: 62, network_pressure: 4.5},
+                {hour: 7, emotion_score: 65, network_pressure: 5.8},
+                {hour: 8, emotion_score: 70, network_pressure: 7.2},
+                {hour: 9, emotion_score: 68, network_pressure: 6.5},
+                {hour: 10, emotion_score: 72, network_pressure: 8.1},
+                {hour: 11, emotion_score: 75, network_pressure: 9.3},
+                {hour: 12, emotion_score: 70, network_pressure: 7.8},
+                {hour: 13, emotion_score: 65, network_pressure: 5.5},
+                {hour: 14, emotion_score: 58, network_pressure: 2.8},
+                {hour: 15, emotion_score: 52, network_pressure: 0.5},
+                {hour: 16, emotion_score: 48, network_pressure: -2.3},
+                {hour: 17, emotion_score: 55, network_pressure: -4.8},
+                {hour: 18, emotion_score: 62, network_pressure: -6.2},
+                {hour: 19, emotion_score: 68, network_pressure: -8.5},
+                {hour: 20, emotion_score: 65, network_pressure: -7.8},
+                {hour: 21, emotion_score: 70, network_pressure: -9.2},
+                {hour: 22, emotion_score: 72, network_pressure: -11.5},
+                {hour: 23, emotion_score: 68, network_pressure: -8.5}
+            ]
+        };
+
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Chart 1: Emotion Score over 24h (Line Chart)
+            const ctx1 = document.getElementById('emotionChart');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: agentData.history_24h.map(h => `${h.hour}h`),
+                        datasets: [{
+                            label: 'Emotion Score',
+                            data: agentData.history_24h.map(h => h.emotion_score),
+                            borderColor: '#ff4444',
+                            backgroundColor: 'rgba(255, 68, 68, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {color: '#fff'}
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {color: '#8b92b0'},
+                                grid: {color: '#2a2f4a'}
+                            },
+                            x: {
+                                ticks: {color: '#8b92b0'},
+                                grid: {color: '#2a2f4a'}
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Emotion Breakdown (Pie Chart)
+            const ctx2 = document.getElementById('pieChart');
+            if (ctx2) {
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Panic', 'Euphoria', 'Stress', 'Accumulation', 'Neutral'],
+                        datasets: [{
+                            data: [
+                                agentData.emotion_breakdown.panic,
+                                agentData.emotion_breakdown.euphoria,
+                                agentData.emotion_breakdown.stress,
+                                agentData.emotion_breakdown.accumulation,
+                                agentData.emotion_breakdown.neutral
+                            ],
+                            backgroundColor: [
+                                '#ff0000',
+                                '#00ff88',
+                                '#ff8844',
+                                '#00d4ff',
+                                '#8b92b0'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {color: '#fff'},
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Network Pressure over 24h (Area Chart)
+            const ctx3 = document.getElementById('pressureChart');
+            if (ctx3) {
+                new Chart(ctx3, {
+                    type: 'line',
+                    data: {
+                        labels: agentData.history_24h.map(h => `${h.hour}h`),
+                        datasets: [{
+                            label: 'Network Pressure',
+                            data: agentData.history_24h.map(h => h.network_pressure),
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {color: '#fff'}
+                            }
+                        },
+                        scales: {
+                            y: {
+                                min: -15,
+                                max: 15,
+                                ticks: {color: '#8b92b0'},
+                                grid: {color: '#2a2f4a'}
+                            },
+                            x: {
+                                ticks: {color: '#8b92b0'},
+                                grid: {color: '#2a2f4a'}
+                            }
+                        }
+                    }
+                });
+            }
+
+            console.log('Charts initialized successfully!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent 3 - Shadow Wallet Detector</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: #1a1f3a;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        .card h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px;
+            background: #0a0e27;
+            border-radius: 5px;
+        }
+        .metric-label {
+            color: #8b92b0;
+        }
+        .metric-value {
+            font-weight: bold;
+            color: #fff;
+        }
+        .risk-CRITICAL {
+            color: #ff0000;
+        }
+        .risk-HIGH {
+            color: #ff4444;
+        }
+        .risk-MEDIUM {
+            color: #ffaa00;
+        }
+        .threat-MEDIUM {
+            background: #ffaa00;
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .alert-box {
+            background: #2a1f1f;
+            border-left: 4px solid #ff4444;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .shadow-wallet {
+            background: #0a0e27;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #ff0000;
+        }
+        .shadow-wallet.critical {
+            border-left-color: #ff0000;
+        }
+        .shadow-wallet.high {
+            border-left-color: #ff4444;
+        }
+        .shadow-wallet h4 {
+            color: #ff0000;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .risk-badge {
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 5px;
+            background: #ff0000;
+            color: white;
+        }
+        .indicator-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .indicator-list li {
+            padding: 5px 0;
+            color: #ff8888;
+        }
+        .indicator-list li:before {
+            content: "⚠️ ";
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👻 Agent 3: Shadow Wallet Detector</h1>
+
+        <!-- Summary Cards -->
+        <div class="grid">
+            <div class="card">
+                <h3>📊 Detection Summary</h3>
+                <div class="metric">
+                    <span class="metric-label">Total Suspicious</span>
+                    <span class="metric-value risk-HIGH">8 wallets</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">New (24h)</span>
+                    <span class="metric-value">23 wallets</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Network Threat</span>
+                    <span class="threat-MEDIUM">MEDIUM</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Avg Risk Score</span>
+                    <span class="metric-value risk-MEDIUM">58.3/100</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🎯 Risk Distribution</h3>
+                <div class="metric">
+                    <span class="metric-label">Critical Risk</span>
+                    <span class="metric-value risk-CRITICAL">2 wallets</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">High Risk</span>
+                    <span class="metric-value risk-HIGH">1 wallet</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Medium Risk</span>
+                    <span class="metric-value risk-MEDIUM">5 wallets</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🕸️ Graph Analysis</h3>
+                <div class="metric">
+                    <span class="metric-label">Clusters Detected</span>
+                    <span class="metric-value">3</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Largest Cluster</span>
+                    <span class="metric-value risk-HIGH">8 wallets</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Circular Transfers</span>
+                    <span class="metric-value risk-HIGH">12</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="card">
+            <h3>🚨 Critical Alerts</h3>
+            <div class="alert-box">🚨 CRITICAL: Botnet cluster detected (8 wallets, 89% confidence)</div>
+            <div class="alert-box">⚠️ 3 wallets showing circular transfer patterns</div>
+            <div class="alert-box">⚠️ 23 new wallets created in last 24h (above normal threshold)</div>
+        </div>
+
+        <!-- Suspicious Wallets -->
+        <div class="card full-width">
+            <h3>👻 Top Suspicious Wallets</h3>
+
+            <!-- Wallet 1 -->
+            <div class="shadow-wallet critical">
+                <h4>
+                    <span>SHADOW_1...A3B</span>
+                    <span class="risk-badge">CRITICAL - 92/100</span>
+                </h4>
+                <div class="metric">
+                    <span class="metric-label">Threat Type</span>
+                    <span class="metric-value">Botnet Farm</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Age</span>
+                    <span class="metric-value">8 hours</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Assets Received</span>
+                    <span class="metric-value risk-CRITICAL">15 in 12 seconds</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Connected Wallets</span>
+                    <span class="metric-value risk-CRITICAL">8 (cluster)</span>
+                </div>
+                <ul class="indicator-list">
+                    <li>Created recently (8h ago)</li>
+                    <li>Received 15 assets in 12 seconds (burst pattern)</li>
+                    <li>Connected to 8 similar new wallets (cluster)</li>
+                    <li>Circular transfers detected with SHADOW_2</li>
+                </ul>
+                <div class="metric">
+                    <span class="metric-label">Recommended Action</span>
+                    <span class="metric-value risk-CRITICAL">BLOCK</span>
+                </div>
+            </div>
+
+            <!-- Wallet 2 -->
+            <div class="shadow-wallet critical">
+                <h4>
+                    <span>SHADOW_2...F8C</span>
+                    <span class="risk-badge">CRITICAL - 88/100</span>
+                </h4>
+                <div class="metric">
+                    <span class="metric-label">Threat Type</span>
+                    <span class="metric-value">Manipulation Network</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Assets Issued</span>
+                    <span class="metric-value risk-CRITICAL">200 instantly</span>
+                </div>
+                <ul class="indicator-list">
+                    <li>Part of cluster with SHADOW_1</li>
+                    <li>Circular transfers (received → sent back pattern)</li>
+                    <li>Abnormal asset issuance: 200 assets created instantly</li>
+                </ul>
+                <div class="metric">
+                    <span class="metric-label">Recommended Action</span>
+                    <span class="metric-value risk-HIGH">MONITOR_CLOSELY</span>
+                </div>
+            </div>
+
+            <!-- Wallet 3 -->
+            <div class="shadow-wallet high">
+                <h4>
+                    <span>SHADOW_3...D12</span>
+                    <span class="risk-badge" style="background: #ff4444;">HIGH - 75/100</span>
+                </h4>
+                <div class="metric">
+                    <span class="metric-label">Threat Type</span>
+                    <span class="metric-value">Sybil Attack Candidate</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Balance</span>
+                    <span class="metric-value">2.5M QUBIC</span>
+                </div>
+                <ul class="indicator-list">
+                    <li>Narrow network: 95% assets from 2 wallets only</li>
+                    <li>Received 2.5M QUBIC immediately after creation</li>
+                    <li>No organic activity pattern</li>
+                </ul>
+                <div class="metric">
+                    <span class="metric-label">Recommended Action</span>
+                    <span class="metric-value risk-MEDIUM">INVESTIGATE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid">
+            <div class="card" style="grid-column: span 2;">
+                <h3>📈 New Suspicious Wallets (24h)</h3>
+                <div class="chart-container">
+                    <canvas id="suspiciousChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🎯 Threat Type Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="threatChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction -->
+        <div class="card">
+            <h3>💡 Assessment</h3>
+            <p style="line-height: 1.8; color: #ddd;">
+                Botnet/farm activity detected with 89% confidence. Cluster of 8 wallets created within minutes, exhibiting coordinated behavior.
+                Pattern matches known botnet signature "botnet_pattern_2023_v2". Circular transfers and burst asset reception confirm malicious intent.
+                Recommend immediate action to block SHADOW_1 and monitor remaining cluster members.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const agentData = {
+            history_24h: [
+                {hour: 0, new_suspicious: 0, total_suspicious: 0},
+                {hour: 1, new_suspicious: 0, total_suspicious: 0},
+                {hour: 2, new_suspicious: 0, total_suspicious: 0},
+                {hour: 3, new_suspicious: 0, total_suspicious: 0},
+                {hour: 4, new_suspicious: 0, total_suspicious: 0},
+                {hour: 5, new_suspicious: 0, total_suspicious: 0},
+                {hour: 6, new_suspicious: 0, total_suspicious: 0},
+                {hour: 7, new_suspicious: 1, total_suspicious: 1},
+                {hour: 8, new_suspicious: 0, total_suspicious: 1},
+                {hour: 9, new_suspicious: 0, total_suspicious: 1},
+                {hour: 10, new_suspicious: 0, total_suspicious: 1},
+                {hour: 11, new_suspicious: 0, total_suspicious: 1},
+                {hour: 12, new_suspicious: 1, total_suspicious: 2},
+                {hour: 13, new_suspicious: 0, total_suspicious: 2},
+                {hour: 14, new_suspicious: 0, total_suspicious: 2},
+                {hour: 15, new_suspicious: 0, total_suspicious: 2},
+                {hour: 16, new_suspicious: 0, total_suspicious: 2},
+                {hour: 17, new_suspicious: 1, total_suspicious: 3},
+                {hour: 18, new_suspicious: 3, total_suspicious: 6},
+                {hour: 19, new_suspicious: 0, total_suspicious: 6},
+                {hour: 20, new_suspicious: 1, total_suspicious: 7},
+                {hour: 21, new_suspicious: 0, total_suspicious: 7},
+                {hour: 22, new_suspicious: 1, total_suspicious: 8},
+                {hour: 23, new_suspicious: 0, total_suspicious: 8}
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Chart 1: Suspicious Wallets Over Time
+            const ctx1 = document.getElementById('suspiciousChart');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: agentData.history_24h.map(h => `${h.hour}h`),
+                        datasets: [
+                            {
+                                label: 'New Suspicious',
+                                data: agentData.history_24h.map(h => h.new_suspicious),
+                                borderColor: '#ff4444',
+                                backgroundColor: 'rgba(255, 68, 68, 0.3)',
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 2
+                            },
+                            {
+                                label: 'Total Suspicious',
+                                data: agentData.history_24h.map(h => h.total_suspicious),
+                                borderColor: '#ffaa00',
+                                backgroundColor: 'rgba(255, 170, 0, 0.1)',
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {color: '#fff'}
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {color: '#8b92b0'},
+                                grid: {color: '#2a2f4a'}
+                            },
+                            x: {
+                                ticks: {color: '#8b92b0'},
+                                grid: {color: '#2a2f4a'}
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Threat Type Distribution
+            const ctx2 = document.getElementById('threatChart');
+            if (ctx2) {
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Botnet Farm', 'Manipulation Network', 'Sybil Attack', 'Other'],
+                        datasets: [{
+                            data: [2, 2, 1, 3],
+                            backgroundColor: [
+                                '#ff0000',
+                                '#ff4444',
+                                '#ff8844',
+                                '#8b92b0'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {color: '#fff'},
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
